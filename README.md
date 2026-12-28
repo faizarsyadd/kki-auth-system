@@ -13,7 +13,7 @@ Aplikasi sistem autentikasi fullstack (Backend **Go**, Database **PostgreSQL**, 
 
 ## Cara Menjalankan Aplikasi
 ```bash
-git clone <tautan-repositori-anda>
+git clone https://github.com/faizarsyadd/kki-auth-system.git
 cd kki-auth-system
 cp .env.example .env
 docker compose up -d --build
