@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KKI Auth System</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --brand-start: #0f172a;
+      --brand-end: #1e3a8a;
+      --accent: #2563eb;
+    }
+
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background: #f1f5f9;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .navbar-custom {
+      background: linear-gradient(135deg, var(--brand-start), var(--brand-end));
+      box-shadow: 0 2px 12px rgba(15, 23, 42, 0.15);
+    }
+
+    .brand-icon {
+      width: 34px;
+      height: 34px;
+      background: rgba(255, 255, 255, 0.15);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      border-radius: 10px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .auth-card {
+      border: 0;
+      border-radius: 18px;
+      box-shadow: 0 12px 35px rgba(15, 23, 42, 0.08);
+      overflow: hidden;
+    }
+
+    .auth-header {
+      background: linear-gradient(135deg, #0f172a, #1e40af);
+      color: #fff;
+      padding: 28px 28px 24px;
+    }
+
+    .nav-pills-custom {
+      background: #f1f5f9;
+      padding: 4px;
+      border-radius: 12px;
+    }
+
+    .nav-pills-custom .nav-link {
+      color: #475569;
+      font-weight: 500;
+      border-radius: 9px;
+      padding: 8px 16px;
+      transition: all 0.2s ease;
+    }
+
+    .nav-pills-custom .nav-link.active {
+      background: #ffffff;
+      color: #0f172a;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
+    }
+
+    .form-control {
+      border-radius: 10px;
+      padding: 10px 14px;
+      border-color: #cbd5e1;
+    }
+
+    .form-control:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 0.2rem rgba(37, 99, 235, 0.15);
+    }
+
+    .input-group-text {
+      border-radius: 10px;
+      border-color: #cbd5e1;
+      background: #f8fafc;
+      color: #64748b;
+    }
+
+    .btn-rounded {
+      border-radius: 10px;
+      padding: 10px 16px;
+      font-weight: 600;
+    }
+
+    .card-modern {
+      border: 0;
+      border-radius: 16px;
+      box-shadow: 0 4px 20px rgba(15, 23, 42, 0.05);
+    }
+
+    .avatar-circle {
+      width: 48px;
+      height: 48px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #2563eb, #4f46e5);
+      color: #fff;
+      font-weight: 700;
+      font-size: 1.15rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      text-transform: uppercase;
+      flex-shrink: 0;
+    }
+
+    .avatar-sm {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      font-size: 0.85rem;
+    }
+
+    .stat-card {
+      border: 0;
+      border-radius: 14px;
+      background: #fff;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
+      padding: 18px 20px;
+    }
+
+    .stat-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.2rem;
+    }
+
+    .table > :not(caption) > * > * {
+      padding: 14px 16px;
+    }
+
+    footer {
+      margin-top: auto;
+      color: #64748b;
+      font-size: 0.85rem;
+    }
+  </style>
+</head>
+<body>
+  <nav class="navbar navbar-expand-lg navbar-dark navbar-custom py-3">
+    <div class="container">
+      <a class="navbar-brand d-flex align-items-center gap-2 fw-semibold" href="#">
+        <span class="brand-icon"><i class="bi bi-shield-lock-fill"></i></span>
+        <span>KKI Auth System</span>
+      </a>
+      <div class="d-flex align-items-center gap-3" id="navActions"></div>
+    </div>
+  </nav>
+
+  <main class="container py-5">
+    <div id="alertBox" class="d-none"></div>
+
+    <!-- Auth Section (Login & Register) -->
+    <div id="authSection" class="row justify-content-center align-items-center py-3">
+      <div class="col-md-7 col-lg-5">
+        <div class="card auth-card">
+          <div class="auth-header text-center">
+            <div class="brand-icon mx-auto mb-3" style="width:48px;height:48px;font-size:1.4rem;">
+              <i class="bi bi-shield-check"></i>
+            </div>
+            <h4 class="fw-bold mb-1">Selamat Datang</h4>
+            <p class="mb-0 text-white-50 small">Sistem Autentikasi Internal &bull; Maks. 2 Sesi Aktif</p>
+          </div>
+
+          <div class="card-body p-4">
+            <ul class="nav nav-pills nav-fill nav-pills-custom mb-4" id="authTabs">
+              <li class="nav-item">
+                <button class="nav-link active" id="tabLogin" type="button">
+                  <i class="bi bi-box-arrow-in-right me-1"></i>Login
+                </button>
+              </li>
+              <li class="nav-item">
+                <button class="nav-link" id="tabRegister" type="button">
+                  <i class="bi bi-person-plus me-1"></i>Daftar
+                </button>
+              </li>
+            </ul>
+
+            <!-- Login Form -->
+            <form id="loginForm">
+              <div class="mb-3">
+                <label class="form-label fw-medium small text-secondary">Email atau Username</label>
+                <div class="input-group">
+                  <span class="input-group-text"><i class="bi bi-person"></i></span>
+                  <input type="text" class="form-control" id="loginIdentifier" placeholder="contoh: admin atau admin@kki.local" required />
+                </div>
+              </div>
+              <div class="mb-4">
+                <label class="form-label fw-medium small text-secondary">Kata Sandi</label>
+                <div class="input-group">
+                  <span class="input-group-text"><i class="bi bi-key"></i></span>
+                  <input type="password" class="form-control" id="loginPassword" placeholder="Masukkan kata sandi" required />
+                  <button class="btn btn-outline-secondary toggle-pw" type="button" data-target="loginPassword" style="border-radius:0 10px 10px 0;">
+                    <i class="bi bi-eye"></i>
+                  </button>
+                </div>
+              </div>
+              <button type="submit" id="btnLoginSubmit" class="btn btn-primary btn-rounded w-100">
+                <i class="bi bi-box-arrow-in-right me-1"></i>Masuk ke Akun
+              </button>
+            </form>
+
+            <!-- Register Form -->
+            <form id="registerForm" class="d-none">
+              <div class="mb-3">
+                <label class="form-label fw-medium small text-secondary">Email</label>
+                <div class="input-group">
+                  <span class="input-group-text"><i class="bi bi-envelope"></i></span>
+                  <input type="email" class="form-control" id="regEmail" placeholder="nama@email.com" required />
+                </div>
+              </div>
+              <div class="mb-3">
+                <label class="form-label fw-medium small text-secondary">Username</label>
+                <div class="input-group">
+                  <span class="input-group-text"><i class="bi bi-at"></i></span>
+                  <input type="text" class="form-control" id="regUsername" placeholder="username_kamu" required />
+                </div>
+              </div>
+              <div class="mb-4">
+                <label class="form-label fw-medium small text-secondary">Kata Sandi (min. 6 karakter)</label>
+                <div class="input-group">
+                  <span class="input-group-text"><i class="bi bi-lock"></i></span>
+                  <input type="password" class="form-control" id="regPassword" minlength="6" placeholder="Minimal 6 karakter" required />
+                  <button class="btn btn-outline-secondary toggle-pw" type="button" data-target="regPassword" style="border-radius:0 10px 10px 0;">
+                    <i class="bi bi-eye"></i>
+                  </button>
+                </div>
+              </div>
+              <button type="submit" id="btnRegSubmit" class="btn btn-success btn-rounded w-100">
+                <i class="bi bi-person-plus-fill me-1"></i>Daftar Akun Baru
+              </button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Dashboard Section (Profile & Admin Users) -->
+    <div id="appSection" class="d-none">
+      <!-- Profile Card -->
+      <div class="card card-modern mb-4">
+        <div class="card-body p-4">
+          <div class="d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3">
+            <div class="d-flex align-items-center gap-3">
+              <div class="avatar-circle" id="profAvatar">U</div>
+              <div>
+                <div class="d-flex align-items-center gap-2 mb-1">
+                  <h5 class="fw-bold mb-0" id="profUsername">-</h5>
+                  <span id="profRole" class="badge bg-secondary">-</span>
+                </div>
+                <div class="text-secondary small" id="profEmail">-</div>
+              </div>
+            </div>
+            <div class="text-md-end">
+              <div class="text-secondary small">Terdaftar pada</div>
+              <div class="fw-medium" id="profCreated">-</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Admin Section -->
+      <div id="adminSection" class="d-none">
+        <!-- Stats Row -->
+        <div class="row g-3 mb-4">
+          <div class="col-md-4">
+            <div class="stat-card d-flex align-items-center gap-3">
+              <div class="stat-icon bg-primary-subtle text-primary"><i class="bi bi-people-fill"></i></div>
+              <div>
+                <div class="text-secondary small">Total Pengguna</div>
+                <div class="fs-4 fw-bold" id="statTotalUsers">0</div>
+              </div>
+            </div>
+          </div>
+          <div class="col-md-4">
+            <div class="stat-card d-flex align-items-center gap-3">
+              <div class="stat-icon bg-success-subtle text-success"><i class="bi bi-activity"></i></div>
+              <div>
+                <div class="text-secondary small">Total Sesi Aktif</div>
+                <div class="fs-4 fw-bold" id="statTotalSessions">0</div>
+              </div>
+            </div>
+          </div>
+          <div class="col-md-4">
+            <div class="stat-card d-flex align-items-center gap-3">
+              <div class="stat-icon bg-danger-subtle text-danger"><i class="bi bi-shield-fill-check"></i></div>
+              <div>
+                <div class="text-secondary small">Akun Admin</div>
+                <div class="fs-4 fw-bold" id="statTotalAdmins">0</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Users Table -->
+        <div class="card card-modern overflow-hidden">
+          <div class="card-header bg-white py-3 px-4 d-flex justify-content-between align-items-center border-bottom">
+            <div>
+              <h6 class="fw-bold mb-0"><i class="bi bi-people me-2 text-primary"></i>Daftar Pengguna</h6>
+              <small class="text-secondary">Panel manajemen sesi khusus Administrator</small>
+            </div>
+            <button class="btn btn-sm btn-outline-primary rounded-pill px-3" id="btnRefreshUsers" type="button">
+              <i class="bi bi-arrow-clockwise me-1"></i>Refresh
+            </button>
+          </div>
+          <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+              <thead class="table-light text-secondary small text-uppercase">
+                <tr>
+                  <th>Pengguna</th>
+                  <th>Email</th>
+                  <th>Role</th>
+                  <th>Sesi Aktif</th>
+                  <th class="text-end">Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="usersTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="py-3 text-center">
+    <div class="container">
+      PT Kuliner Kreasindo Inovasi &bull; Technical Assessment Fullstack Developer
+    </div>
+  </footer>
+
+  <script>
+    const API_BASE = "http://localhost:8080/api";
+    const TOKEN_KEY = "kki_auth_token";
+
+    const alertBox = document.getElementById("alertBox");
+    const authSection = document.getElementById("authSection");
+    const appSection = document.getElementById("appSection");
+    const adminSection = document.getElementById("adminSection");
+    const navActions = document.getElementById("navActions");
+
+    const loginForm = document.getElementById("loginForm");
+    const registerForm = document.getElementById("registerForm");
+    const tabLogin = document.getElementById("tabLogin");
+    const tabRegister = document.getElementById("tabRegister");
+
+    function showAlert(message, type = "info") {
+      const iconMap = {
+        success: "bi-check-circle-fill",
+        danger: "bi-exclamation-triangle-fill",
+        warning: "bi-exclamation-circle-fill",
+        info: "bi-info-circle-fill",
+      };
+      alertBox.className = `alert alert-${type} d-flex align-items-center justify-content-between rounded-3 shadow-sm border-0 mb-4`;
+      alertBox.innerHTML = `
+        <div><i class="bi ${iconMap[type] || iconMap.info} me-2"></i><span>${message}</span></div>
+        <button type="button" class="btn-close btn-sm" aria-label="Close" onclick="clearAlert()"></button>
+      `;
+      alertBox.classList.remove("d-none");
+    }
+
+    function clearAlert() {
+      alertBox.className = "d-none";
+      alertBox.innerHTML = "";
+    }
+
+    function getToken() {
+      return localStorage.getItem(TOKEN_KEY);
+    }
+
+    function setToken(token) {
+      localStorage.setItem(TOKEN_KEY, token);
+    }
+
+    function clearToken() {
+      localStorage.removeItem(TOKEN_KEY);
+    }
+
+    async function apiFetch(path, options = {}) {
+      const headers = { "Content-Type": "application/json", ...(options.headers || {}) };
+      const token = getToken();
+      if (token) headers["Authorization"] = `Bearer ${token}`;
+
+      const res = await fetch(`${API_BASE}${path}`, { ...options, headers });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        if (res.status === 401 && path !== "/auth/login") {
+          clearToken();
+          renderLoggedOut();
+        }
+        throw new Error(data.error || "Terjadi kesalahan");
+      }
+      return data;
+    }
+
+    function renderLoggedOut() {
+      authSection.classList.remove("d-none");
+      appSection.classList.add("d-none");
+      adminSection.classList.add("d-none");
+      navActions.innerHTML = "";
+    }
+
+    async function renderLoggedIn() {
+      try {
+        const { user } = await apiFetch("/profile");
+        authSection.classList.add("d-none");
+        appSection.classList.remove("d-none");
+
+        document.getElementById("profAvatar").textContent = (user.username || "U").charAt(0);
+        document.getElementById("profUsername").textContent = user.username;
+        document.getElementById("profEmail").textContent = user.email;
+        const roleBadge = document.getElementById("profRole");
+        roleBadge.textContent = user.role.toUpperCase();
+        roleBadge.className = user.role === "admin"
+          ? "badge bg-danger-subtle text-danger rounded-pill px-2"
+          : "badge bg-primary-subtle text-primary rounded-pill px-2";
+        document.getElementById("profCreated").textContent = new Date(user.created_at).toLocaleString("id-ID");
+
+        navActions.innerHTML = `
+          <span class="text-white-50 small d-none d-sm-inline">
+            <i class="bi bi-person-circle me-1"></i>${user.username}
+          </span>
+          <button class="btn btn-sm btn-light rounded-pill px-3 fw-medium" id="btnLogout">
+            <i class="bi bi-box-arrow-right me-1"></i>Logout
+          </button>
+        `;
+        document.getElementById("btnLogout").addEventListener("click", handleLogout);
+
+        if (user.role === "admin") {
+          adminSection.classList.remove("d-none");
+          await loadUsers();
+        } else {
+          adminSection.classList.add("d-none");
+        }
+      } catch (err) {
+        showAlert(err.message, "warning");
+        renderLoggedOut();
+      }
+    }
+
+    async function loadUsers() {
+      try {
+        const { users } = await apiFetch("/admin/users");
+        const tbody = document.getElementById("usersTableBody");
+        tbody.innerHTML = "";
+
+        let totalSessions = 0;
+        let totalAdmins = 0;
+
+        users.forEach((u) => {
+          totalSessions += Number(u.active_sessions || 0);
+          if (u.role === "admin") totalAdmins += 1;
+
+          const sessionClass = u.active_sessions >= 2
+            ? "bg-warning-subtle text-warning-emphasis"
+            : u.active_sessions > 0
+              ? "bg-success-subtle text-success"
+              : "bg-secondary-subtle text-secondary";
+
+          const tr = document.createElement("tr");
+          tr.innerHTML = `
+            <td>
+              <div class="d-flex align-items-center gap-2">
+                <div class="avatar-circle avatar-sm">${(u.username || "U").charAt(0)}</div>
+                <span class="fw-medium">${u.username}</span>
+              </div>
+            </td>
+            <td class="text-secondary">${u.email}</td>
+            <td>
+              <span class="badge rounded-pill px-2 ${u.role === "admin" ? "bg-danger-subtle text-danger" : "bg-primary-subtle text-primary"}">
+                ${u.role}
+              </span>
+            </td>
+            <td>
+              <span class="badge rounded-pill px-2 ${sessionClass}">
+                ${u.active_sessions} / 2 sesi
+              </span>
+            </td>
+            <td class="text-end">
+              <button class="btn btn-sm btn-outline-danger rounded-pill px-3" data-id="${u.id}" data-name="${u.username}" ${u.active_sessions === 0 ? "disabled" : ""}>
+                <i class="bi bi-power me-1"></i>Force Logout
+              </button>
+            </td>
+          `;
+
+          tr.querySelector("button").addEventListener("click", async (e) => {
+            const btn = e.currentTarget;
+            const id = btn.getAttribute("data-id");
+            const name = btn.getAttribute("data-name");
+            if (!confirm(`Paksa logout seluruh sesi milik "${name}"?`)) return;
+            try {
+              const res = await apiFetch(`/admin/users/${id}/force-logout`, { method: "POST" });
+              showAlert(`${res.message} (${res.sessions_revoked} sesi diakhiri).`, "success");
+              await loadUsers();
+            } catch (err) {
+              showAlert(err.message, "danger");
+            }
+          });
+          tbody.appendChild(tr);
+        });
+
+        document.getElementById("statTotalUsers").textContent = users.length;
+        document.getElementById("statTotalSessions").textContent = totalSessions;
+        document.getElementById("statTotalAdmins").textContent = totalAdmins;
+      } catch (err) {
+        showAlert(err.message, "danger");
+      }
+    }
+
+    async function handleLogout() {
+      try {
+        await apiFetch("/auth/logout", { method: "POST" });
+      } catch (_) {}
+      clearToken();
+      clearAlert();
+      renderLoggedOut();
+    }
+
+    document.querySelectorAll(".toggle-pw").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const input = document.getElementById(btn.getAttribute("data-target"));
+        const icon = btn.querySelector("i");
+        if (input.type === "password") {
+          input.type = "text";
+          icon.className = "bi bi-eye-slash";
+        } else {
+          input.type = "password";
+          icon.className = "bi bi-eye";
+        }
+      });
+    });
+
+    tabLogin.addEventListener("click", () => {
+      tabLogin.classList.add("active");
+      tabRegister.classList.remove("active");
+      loginForm.classList.remove("d-none");
+      registerForm.classList.add("d-none");
+      clearAlert();
+    });
+
+    tabRegister.addEventListener("click", () => {
+      tabRegister.classList.add("active");
+      tabLogin.classList.remove("active");
+      registerForm.classList.remove("d-none");
+      loginForm.classList.add("d-none");
+      clearAlert();
+    });
+
+    loginForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      clearAlert();
+      const btn = document.getElementById("btnLoginSubmit");
+      btn.disabled = true;
+      btn.innerHTML = `<span class="spinner-border spinner-border-sm me-2"></span>Memproses...`;
+      try {
+        const data = await apiFetch("/auth/login", {
+          method: "POST",
+          body: JSON.stringify({
+            identifier: document.getElementById("loginIdentifier").value,
+            password: document.getElementById("loginPassword").value,
+          }),
+        });
+        setToken(data.token);
+        loginForm.reset();
+        await renderLoggedIn();
+      } catch (err) {
+        showAlert(err.message, "danger");
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = `<i class="bi bi-box-arrow-in-right me-1"></i>Masuk ke Akun`;
+      }
+    });
+
+    registerForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      clearAlert();
+      const btn = document.getElementById("btnRegSubmit");
+      btn.disabled = true;
+      btn.innerHTML = `<span class="spinner-border spinner-border-sm me-2"></span>Mendaftarkan...`;
+      try {
+        await apiFetch("/auth/register", {
+          method: "POST",
+          body: JSON.stringify({
+            email: document.getElementById("regEmail").value,
+            username: document.getElementById("regUsername").value,
+            password: document.getElementById("regPassword").value,
+          }),
+        });
+        registerForm.reset();
+        showAlert("Pendaftaran berhasil. Silakan login.", "success");
+        tabLogin.click();
+      } catch (err) {
+        showAlert(err.message, "danger");
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = `<i class="bi bi-person-plus-fill me-1"></i>Daftar Akun Baru`;
+      }
+    });
+
+    document.getElementById("btnRefreshUsers").addEventListener("click", loadUsers);
+
+    if (getToken()) {
+      renderLoggedIn();
+    } else {
+      renderLoggedOut();
+    }
+  </script>
+</body>
+</html>

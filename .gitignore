@@ -1,0 +1,9 @@
+.env
+*.exe
+*.out
+*.log
+backend/api
+node_modules/
+dist/
+.github/modernize/
+.DS_Store
